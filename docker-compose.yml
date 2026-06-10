@@ -1,0 +1,30 @@
+# ThreatLens — one command to run the whole platform: `docker compose up --build`
+# Backend (FastAPI) on :8000, Frontend (React/Nginx) on :5173.
+services:
+  backend:
+    build: ./backend
+    container_name: threatlens-backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: "sqlite:////data/threatlens.db"
+      SECRET_KEY: "dev-secret-change-me"
+      # Add live feed keys here to enable real enrichment (optional):
+      # ABUSEIPDB_API_KEY: ""
+      # VIRUSTOTAL_API_KEY: ""
+      # OTX_API_KEY: ""
+    volumes:
+      - threatlens-data:/data
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: threatlens-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  threatlens-data:

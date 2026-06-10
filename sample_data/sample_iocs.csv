@@ -1,0 +1,9 @@
+value,source,description,tags
+23.129.64.130,osint,Tor exit node observed scanning,scanning;tor
+209.141.40.20,osint,Repeated RDP bruteforce,bruteforce;rdp
+phishing-portal.example-evil.cc,osint,Credential harvesting page,phishing
+update-flash-player.example-bad.top,osint,Fake updater dropper,malware;dropper
+http://update-flash-player.example-bad.top/install.exe,osint,Dropper payload,dropper
+e99a18c428cb38d5f260853678922e03,osint,Sample MD5,malware
+da39a3ee5e6b4b0d3255bfef95601890afd80709,osint,Sample SHA1,test
+helpdesk@example-evil.cc,osint,BEC sender,bec;phishing

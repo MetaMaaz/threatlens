@@ -1,0 +1,8 @@
+{
+  "iocs": [
+    { "value": "104.244.72.115", "source": "osint", "tags": ["c2"], "description": "Suspected C2 node" },
+    { "value": "data-sync.example-evil.net", "source": "osint", "tags": ["exfiltration"] },
+    { "value": "http://data-sync.example-evil.net/beacon", "source": "osint", "tags": ["c2"] },
+    { "value": "5d41402abc4b2a76b9719d911017c592", "source": "osint", "tags": ["malware"] }
+  ]
+}
