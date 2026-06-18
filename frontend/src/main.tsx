@@ -11,3 +11,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     </BrowserRouter>
   </React.StrictMode>
 );
+
+// Remove the static boot splash now that React has taken over.
+document.getElementById("boot-loader")?.remove();
