@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from ..audit import log_action
 from ..database import get_db
+from ..demo import block_in_demo
 from ..deps import get_current_user, require_admin
 from ..models import AuditLog, User
 from ..schemas import AuditOut, UserCreate, UserOut
@@ -16,7 +17,8 @@ def list_users(db: Session = Depends(get_db), admin: User = Depends(require_admi
     return db.query(User).order_by(User.created_at).all()
 
 
-@router.post("", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=UserOut, status_code=status.HTTP_201_CREATED,
+             dependencies=[Depends(block_in_demo)])
 def create_user(payload: UserCreate, request: Request, db: Session = Depends(get_db),
                 admin: User = Depends(require_admin)):
     if db.query(User).filter((User.username == payload.username) | (User.email == payload.email)).first():
@@ -31,7 +33,8 @@ def create_user(payload: UserCreate, request: Request, db: Session = Depends(get
     return user
 
 
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT,
+               dependencies=[Depends(block_in_demo)])
 def delete_user(user_id: int, db: Session = Depends(get_db), admin: User = Depends(require_admin)):
     user = db.get(User, user_id)
     if not user:

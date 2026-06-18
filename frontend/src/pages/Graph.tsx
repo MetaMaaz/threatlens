@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api, { riskColor, typeColor } from "../api";
+import api, { defang, riskColor, typeColor } from "../api";
 
 // Lightweight self-contained force-directed graph (no heavy deps).
 export default function Graph() {
@@ -60,7 +60,7 @@ export default function Graph() {
                   n.threat_score > 75 ? "Critical" : n.threat_score > 50 ? "High" :
                   n.threat_score > 25 ? "Medium" : "Low")} strokeWidth={2.5} />
                 <text y={rad + 12} textAnchor="middle" fill="#cbd5e1" fontSize={9}>
-                  {n.label.length > 22 ? n.label.slice(0, 22) + "…" : n.label}
+                  {(() => { const d = defang(n.label); return d.length > 22 ? d.slice(0, 22) + "…" : d; })()}
                 </text>
               </g>
             );

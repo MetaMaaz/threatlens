@@ -8,7 +8,9 @@ from fastapi.responses import Response, StreamingResponse
 from sqlalchemy.orm import Session
 
 from ..audit import log_action
+from ..config import settings
 from ..database import get_db
+from ..demo import defang
 from ..deps import get_current_user
 from ..engines import scoring
 from ..models import IOC, User
@@ -16,9 +18,14 @@ from ..models import IOC, User
 router = APIRouter(prefix="/api/reports", tags=["reports"])
 
 
+def _safe(value):
+    """Defang indicators in exported artifacts when running as a public demo."""
+    return defang(value) if settings.demo_mode else value
+
+
 def _ioc_dict(ioc: IOC) -> dict:
     return {
-        "value": ioc.value, "type": ioc.type.value, "source": ioc.source,
+        "value": _safe(ioc.value), "type": ioc.type.value, "source": ioc.source,
         "severity": ioc.severity.value, "threat_score": ioc.threat_score,
         "risk_level": scoring.risk_level(ioc.threat_score), "confidence": ioc.confidence_score,
         "malware_family": ioc.malware_family, "country": ioc.country, "asn": ioc.asn,
@@ -73,7 +80,7 @@ def _render_pdf(ioc: IOC) -> bytes:
     y -= 28
     c.setFont("Helvetica", 11)
     rows = [
-        ("Indicator", ioc.value), ("Type", ioc.type.value),
+        ("Indicator", _safe(ioc.value)), ("Type", ioc.type.value),
         ("Threat Score", f"{ioc.threat_score} ({scoring.risk_level(ioc.threat_score)})"),
         ("Severity", ioc.severity.value), ("Confidence", str(ioc.confidence_score)),
         ("Source", ioc.source), ("Malware Family", ioc.malware_family or "-"),

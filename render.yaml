@@ -1,0 +1,28 @@
+# Render Blueprint for the public ThreatLens demo.
+# One Docker web service serves the API + React app on a single URL.
+# Deploy: Render Dashboard -> New -> Blueprint -> pick this repo, OR
+#         create a Web Service manually using the env vars below.
+services:
+  - type: web
+    name: threatlens-demo
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      # Public-demo hardening: blocks deletes/user-admin, caps writes, defangs.
+      - key: DEMO_MODE
+        value: "true"
+      - key: ENVIRONMENT
+        value: production
+      # Strong JWT signing key, generated and stored by Render (never in git).
+      - key: SECRET_KEY
+        generateValue: true
+      # Tighter rate limit for an internet-facing demo.
+      - key: RATE_LIMIT
+        value: "60/minute"
+      # Live enrichment stays OFF — leave these unset. If you ever enable a
+      # feed, add the key here as a *secret* env var, never via user input.
+      # - key: ABUSEIPDB_API_KEY
+      #   sync: false

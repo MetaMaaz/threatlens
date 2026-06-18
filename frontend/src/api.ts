@@ -21,6 +21,26 @@ api.interceptors.response.use(
 
 export default api;
 
+// Defang indicators before rendering so nothing on screen is clickable or
+// resolvable: http://evil.com/x -> hxxp://evil[.]com/x, a@evil.com -> a[at]evil[.]com.
+export const defang = (value?: string | null): string => {
+  if (!value) return value ?? "";
+  return value
+    .replace(/\bhttps:\/\//gi, "hxxps://")
+    .replace(/\bhttp:\/\//gi, "hxxp://")
+    .replace(/\bftp:\/\//gi, "fxp://")
+    .replace(/@/g, "[at]")
+    .replace(/\./g, "[.]");
+};
+
+// Defang any indicator-looking substrings inside an arbitrary (stringified) blob.
+export const defangBlob = (text: string): string =>
+  text
+    .replace(/\bhttps:\/\//gi, "hxxps://")
+    .replace(/\bhttp:\/\//gi, "hxxp://")
+    .replace(/\bftp:\/\//gi, "fxp://")
+    .replace(/([a-z0-9-]+)\.([a-z]{2,})/gi, "$1[.]$2");
+
 export const riskColor = (level?: string) =>
   ({ Low: "#3fb950", Medium: "#d29922", High: "#f0883e", Critical: "#f85149" }[level || ""] || "#8b949e");
 

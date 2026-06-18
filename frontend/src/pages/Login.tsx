@@ -8,11 +8,10 @@ export default function Login() {
   const [err, setErr] = useState("");
   const nav = useNavigate();
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const doLogin = async (u: string, p: string) => {
     setErr("");
     try {
-      const body = new URLSearchParams({ username, password });
+      const body = new URLSearchParams({ username: u, password: p });
       const { data } = await api.post("/auth/login", body);
       localStorage.setItem("tl_token", data.access_token);
       localStorage.setItem("tl_role", data.role);
@@ -23,6 +22,11 @@ export default function Login() {
     }
   };
 
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    doLogin(username, password);
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center">
       <form onSubmit={submit} className="bg-panel border border-edge rounded-xl p-8 w-96 space-y-4">
@@ -31,6 +35,15 @@ export default function Login() {
           <h1 className="text-xl font-bold mt-2">ThreatLens</h1>
           <p className="text-xs text-slate-400">Sign in to the intelligence platform</p>
         </div>
+
+        <button type="button" onClick={() => doLogin("analyst", "analyst123")}
+          className="w-full bg-emerald-600 hover:bg-emerald-500 rounded py-2 text-sm font-medium">
+          ▶ Enter demo (read + sandboxed writes)
+        </button>
+        <div className="flex items-center gap-2 text-xs text-slate-600">
+          <div className="flex-1 h-px bg-edge" /> or sign in <div className="flex-1 h-px bg-edge" />
+        </div>
+
         <input className="w-full bg-ink border border-edge rounded px-3 py-2 text-sm"
           value={username} onChange={(e) => setU(e.target.value)} placeholder="Username" />
         <input type="password" className="w-full bg-ink border border-edge rounded px-3 py-2 text-sm"

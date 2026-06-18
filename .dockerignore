@@ -1,0 +1,21 @@
+# Keep the build context small and free of secrets / local state.
+.git
+.github
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+.venv/
+venv/
+**/node_modules/
+frontend/dist/
+**/*.db
+**/*.db-journal
+**/*.sqlite3
+.env
+**/.env
+*.log
+.DS_Store
+docs/
+sample_data/
+PROJECT_REQUIREMENTS.md.txt
+README_assets/

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import api from "../api";
+import api, { defang, defangBlob } from "../api";
 import { RiskBadge, TypeBadge } from "../components/Badge";
 
 const STATUSES = ["new", "investigating", "confirmed_threat", "false_positive", "closed"];
@@ -29,7 +29,7 @@ export default function IOCDetail() {
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-3">
-        <h1 className="text-xl font-bold font-mono break-all">{ioc.value}</h1>
+        <h1 className="text-xl font-bold font-mono break-all">{defang(ioc.value)}</h1>
         <TypeBadge type={ioc.type} />
         <RiskBadge level={ioc.risk_level} />
       </div>
@@ -56,7 +56,7 @@ export default function IOCDetail() {
           <h2 className="text-sm font-semibold mb-3">Enrichment</h2>
           <div className="text-xs font-mono text-slate-300 space-y-1 max-h-72 overflow-auto">
             {Object.entries(ioc.enrichment?.data || {}).map(([k, v]) => (
-              <div key={k}><span className="text-slate-500">{k}:</span> {JSON.stringify(v)}</div>
+              <div key={k}><span className="text-slate-500">{k}:</span> {defangBlob(JSON.stringify(v))}</div>
             ))}
           </div>
           <div className="text-xs text-slate-500 mt-2">

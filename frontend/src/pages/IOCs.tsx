@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../api";
+import api, { defang } from "../api";
 import { RiskBadge, TypeBadge } from "../components/Badge";
 
 export default function IOCs() {
@@ -22,7 +22,7 @@ export default function IOCs() {
     setBusy(true); setMsg("");
     try {
       const { data } = await api.post("/iocs", { value: val.trim() });
-      setMsg(`Added ${data.value} — score ${data.threat_score} (${data.risk_level})`);
+      setMsg(`Added ${defang(data.value)} — score ${data.threat_score} (${data.risk_level})`);
       setVal(""); load();
     } catch (e: any) {
       setMsg(e.response?.data?.detail || "Failed to add IOC");
@@ -77,7 +77,7 @@ export default function IOCs() {
             {rows.map((r) => (
               <tr key={r.id} className="border-t border-edge hover:bg-edge/40">
                 <td className="px-4 py-2 font-mono">
-                  <Link to={`/iocs/${r.id}`} className="text-blue-300 hover:underline">{r.value}</Link>
+                  <Link to={`/iocs/${r.id}`} className="text-blue-300 hover:underline">{defang(r.value)}</Link>
                 </td>
                 <td className="px-4 py-2"><TypeBadge type={r.type} /></td>
                 <td className="px-4 py-2 font-semibold">{r.threat_score}</td>
